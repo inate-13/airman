@@ -1,0 +1,137 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id   String @id @default(uuid())
+  name String
+
+  users   User[]
+  courses Course[] //  
+
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id           String  @id @default(uuid())
+  email        String
+  passwordHash String
+  role         Role
+  approved     Boolean @default(false)
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+
+  refreshTokens RefreshToken[]
+
+  createdAt DateTime @default(now())
+
+  quizAttempts QuizAttempt[]
+
+  @@unique([tenantId, email])
+  @@index([tenantId])
+}
+
+model RefreshToken {
+  id          String   @id @default(uuid())
+  hashedToken String
+  expiresAt   DateTime
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+enum Role {
+  ADMIN
+  INSTRUCTOR
+  STUDENT
+}
+
+model Course {
+  id          String  @id @default(uuid())
+  title       String
+  description String?
+  tenantId    String
+  tenant      Tenant  @relation(fields: [tenantId], references: [id])
+
+  modules Module[]
+
+  createdAt DateTime @default(now())
+
+  @@index([tenantId])
+}
+
+model Module {
+  id       String @id @default(uuid())
+  title    String
+  courseId String
+  course   Course @relation(fields: [courseId], references: [id])
+
+  lessons Lesson[]
+
+  createdAt DateTime @default(now())
+
+  @@index([courseId])
+}
+
+model Lesson {
+  id      String     @id @default(uuid())
+  title   String
+  content String?
+  type    LessonType
+
+  moduleId String
+  module   Module @relation(fields: [moduleId], references: [id])
+
+  questions Question[]
+
+  createdAt   DateTime      @default(now())
+  QuizAttempt QuizAttempt[]
+
+  @@index([moduleId])
+}
+
+model Question {
+  id            String @id @default(uuid())
+  text          String
+  options       Json
+  correctAnswer String
+
+  lessonId String
+  lesson   Lesson @relation(fields: [lessonId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([lessonId])
+}
+
+model QuizAttempt {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  lessonId String
+  lesson   Lesson @relation(fields: [lessonId], references: [id])
+
+  score   Int
+  answers Json
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([lessonId])
+}
+
+enum LessonType {
+  TEXT
+  QUIZ
+}
