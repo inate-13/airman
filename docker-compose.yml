@@ -1,18 +1,35 @@
-version: '3.8'
-
 services:
   postgres:
     image: postgres:15
     container_name: airman_postgres
-    restart: always
     environment:
       POSTGRES_USER: airman
       POSTGRES_PASSWORD: airman
       POSTGRES_DB: airman_db
     ports:
-      - "5433:5432"
+      - "5433:5432"   # external only
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airman -d airman_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./apps/backend
+    container_name: airman_backend
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://airman:airman@postgres:5432/airman_db
+      JWT_ACCESS_SECRET: supeInrsecretaccess
+      JWT_REFRESH_SECRET: supeInrsecretrefresh
+      JWT_ACCESS_EXPIRY: 15m
+      JWT_REFRESH_EXPIRY: 7d
 
 volumes:
   postgres_data:

@@ -13,8 +13,8 @@ model Tenant {
 
   users   User[]
   courses Course[] //  
-  bookings  Booking[]   // 👈 ADD THIS
-
+  bookings  Booking[]   //  
+auditLogs AuditLog[]
   createdAt DateTime @default(now())
 }
 
@@ -36,6 +36,7 @@ model User {
 
 
 availabilities InstructorAvailability[]
+auditLogs AuditLog[]
 
 studentBookings Booking[] @relation("StudentBooking")
 instructorBookings Booking[] @relation("InstructorBooking")
@@ -177,14 +178,29 @@ model Booking {
   tenant       Tenant   @relation(fields: [tenantId], references: [id])
 
   createdAt    DateTime @default(now())
-
+@@index([instructorId, startTime])
   @@index([studentId])
   @@index([instructorId])
   @@index([tenantId])
 }
 enum BookingStatus {
-  REQUESTED
+PENDING
   APPROVED
-  COMPLETED
-  CANCELLED
+  REJECTED
+  EXPIRED
+}
+
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  action    String
+  entity    String
+  entityId  String?
+  userId    String
+  tenantId  String
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id])
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
 }

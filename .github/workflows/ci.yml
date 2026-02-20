@@ -1,0 +1,47 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: airman
+          POSTGRES_PASSWORD: airman
+          POSTGRES_DB: airman_db
+        ports:
+          - 5432:5432
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - uses: actions/setup-node@v3
+        with:
+          node-version: 18
+
+      - name: Install backend deps
+        run: |
+          cd apps/backend
+          npm install
+
+      - name: Prisma migrate
+        run: |
+          cd apps/backend
+          npx prisma migrate deploy
+
+      - name: Run tests
+        run: |
+          cd apps/backend
+          npm run test
+
+      - name: Build backend
+        run: |
+          cd apps/backend
+          npm run build
