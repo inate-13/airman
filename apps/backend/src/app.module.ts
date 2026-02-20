@@ -11,6 +11,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { AuthService } from './auth/auth.service';
 import { AuthController } from './auth/auth.controller';
 import { LearningModule } from './learning/learning.module';
+import { SchedulingModule } from './scheduling/scheduling.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
@@ -18,6 +19,7 @@ import { LearningModule } from './learning/learning.module';
         PrismaModule,
     JwtModule.register({}),
     LearningModule,
+    SchedulingModule,
   ],
   providers: [AuthService, JwtStrategy],
   controllers: [AuthController],

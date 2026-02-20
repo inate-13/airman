@@ -13,6 +13,7 @@ model Tenant {
 
   users   User[]
   courses Course[] //  
+  bookings  Booking[]   // 👈 ADD THIS
 
   createdAt DateTime @default(now())
 }
@@ -32,6 +33,12 @@ model User {
   createdAt DateTime @default(now())
 
   quizAttempts QuizAttempt[]
+
+
+availabilities InstructorAvailability[]
+
+studentBookings Booking[] @relation("StudentBooking")
+instructorBookings Booking[] @relation("InstructorBooking")
 
   @@unique([tenantId, email])
   @@index([tenantId])
@@ -134,4 +141,50 @@ model QuizAttempt {
 enum LessonType {
   TEXT
   QUIZ
+}
+
+
+
+
+model InstructorAvailability {
+  id          String   @id @default(uuid())
+  instructorId String
+  instructor   User     @relation(fields: [instructorId], references: [id])
+
+  startTime   DateTime
+  endTime     DateTime
+
+  createdAt   DateTime @default(now())
+
+  @@index([instructorId])
+}
+
+model Booking {
+  id           String   @id @default(uuid())
+
+  studentId    String
+  student      User     @relation("StudentBooking", fields: [studentId], references: [id])
+
+  instructorId String?
+  instructor   User?    @relation("InstructorBooking", fields: [instructorId], references: [id])
+
+  startTime    DateTime
+  endTime      DateTime
+
+  status       BookingStatus
+
+  tenantId     String
+  tenant       Tenant   @relation(fields: [tenantId], references: [id])
+
+  createdAt    DateTime @default(now())
+
+  @@index([studentId])
+  @@index([instructorId])
+  @@index([tenantId])
+}
+enum BookingStatus {
+  REQUESTED
+  APPROVED
+  COMPLETED
+  CANCELLED
 }
